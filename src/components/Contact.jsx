@@ -119,12 +119,33 @@ export default function Contact() {
     setSubmitState({ status: 'submitting', errorMessage: '' });
 
     try {
-      const response = await fetch(EXCEL_WEBHOOK_URL.trim(), {
+      const endpoint = EXCEL_WEBHOOK_URL.trim();
+      const isSheetDb = endpoint.includes('sheetdb.io');
+
+      const response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8',
-        },
-        body: JSON.stringify(payload),
+        headers: isSheetDb
+          ? {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            }
+          : {
+              'Content-Type': 'text/plain;charset=utf-8',
+            },
+        body: JSON.stringify(
+          isSheetDb
+            ? {
+                data: [
+                  {
+                    Timestamp: payload.timestamp,
+                    Name: payload.name,
+                    Email: payload.email,
+                    Message: payload.message,
+                  },
+                ],
+              }
+            : payload
+        ),
       });
 
       if (!response.ok) {

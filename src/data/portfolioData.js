@@ -12,9 +12,9 @@ export const PERSONAL_INFO = {
   tagline: 'Designed with curiosity. Built with code.',
 };
 
-// Optional: Paste your deployed Google Apps Script Web App URL or SheetDB/Excel endpoint
-// (or set VITE_EXCEL_WEBHOOK_URL in a .env file) to store Contact form submissions directly in Excel/Google Sheets.
-export const EXCEL_WEBHOOK_URL = import.meta.env.VITE_EXCEL_WEBHOOK_URL || '';
+// Connected SheetDB endpoint for "Pavan Portfolio Visitor Messages" Google Sheet (exportable as Excel .xlsx)
+export const EXCEL_WEBHOOK_URL =
+  import.meta.env.VITE_EXCEL_WEBHOOK_URL || 'https://sheetdb.io/api/v1/viqh3be84904f';
 
 export const HERO_TITLES = [
   'Aspiring Software Developer',
