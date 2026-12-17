@@ -11,11 +11,11 @@ import Socials from './components/Socials';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#08070D] text-white">
+    <div className="min-h-screen bg-[#06070B] text-white">
       {/* Skip Link for Keyboard Accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#9B5CFF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>

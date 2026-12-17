@@ -1,16 +1,51 @@
 import { useState } from 'react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { EXCEL_WEBHOOK_URL, PERSONAL_INFO } from '../data/portfolioData';
 import { useReveal } from '../hooks/useReveal';
-import { ArrowUpRightIcon, CheckIcon, CopyIcon, InfoIcon, MailIcon } from './Icons';
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  InfoIcon,
+  MailIcon,
+  TableIcon,
+} from './Icons';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
+
+function downloadExcelCsv(payload) {
+  const headers = ['Timestamp', 'Name', 'Email', 'Message'];
+  const row = [payload.timestamp, payload.name, payload.email, payload.message];
+  const csvContent = `\uFEFF${headers.map(escapeCsvCell).join(',')}\r\n${row
+    .map(escapeCsvCell)
+    .join(',')}\r\n`;
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'pavan-portfolio-visitor-message.csv';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export default function Contact() {
   const { ref, isVisible } = useReveal();
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState({});
   const [validatedPayload, setValidatedPayload] = useState(null);
+  const [submitState, setSubmitState] = useState({ status: 'idle', errorMessage: '' });
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const hasWebhook = Boolean(EXCEL_WEBHOOK_URL && EXCEL_WEBHOOK_URL.trim());
 
   const validate = (values) => {
     const nextErrors = {};
@@ -49,27 +84,61 @@ export default function Contact() {
         return updated;
       });
     }
-    if (validatedPayload) {
+    if (validatedPayload || submitState.status !== 'idle') {
       setValidatedPayload(null);
+      setSubmitState({ status: 'idle', errorMessage: '' });
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validate(form);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setValidatedPayload(null);
+      setSubmitState({ status: 'idle', errorMessage: '' });
       return;
     }
 
-    setErrors({});
-    setValidatedPayload({
+    const payload = {
+      timestamp: new Date().toISOString(),
       name: form.name.trim(),
       email: form.email.trim(),
       message: form.message.trim(),
-    });
+    };
+
+    setErrors({});
+    setValidatedPayload(payload);
+
+    if (!hasWebhook) {
+      setSubmitState({ status: 'needs_webhook', errorMessage: '' });
+      return;
+    }
+
+    setSubmitState({ status: 'submitting', errorMessage: '' });
+
+    try {
+      const response = await fetch(EXCEL_WEBHOOK_URL.trim(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Spreadsheet endpoint returned HTTP ${response.status}.`);
+      }
+
+      setSubmitState({ status: 'saved', errorMessage: '' });
+      setForm({ name: '', email: '', message: '' });
+    } catch (error) {
+      setSubmitState({
+        status: 'error',
+        errorMessage: error instanceof Error ? error.message : 'Unable to reach spreadsheet endpoint.',
+      });
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -98,60 +167,84 @@ export default function Contact() {
           className={`reveal ${isVisible ? 'is-visible' : ''}`}
         >
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Left Heading & Direct Email */}
-            <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+            {/* Left Heading, Direct Email & Excel Storage Info */}
+            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
               <div className="space-y-4">
-                <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#C084FC]">
+                <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#EF4444]">
                   07 // Get In Touch
                 </span>
                 <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
                   HAVE AN IDEA? LET&apos;S CONNECT.
                 </h2>
-                <p className="text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-                  Whether it&apos;s an interesting project idea, an opportunity to learn and collaborate, or a
-                  developer conversation — feel free to reach out.
+                <p className="text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+                  Whether it&apos;s an interesting project idea, an opportunity to collaborate, or a developer
+                  conversation — send a message below.
                 </p>
               </div>
 
-              {/* Direct Email Card */}
-              <div className="glass-panel rounded-3xl p-6">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
-                  Direct Email
-                </p>
-                <a
-                  href={`mailto:${PERSONAL_INFO.email}`}
-                  className="mt-2 inline-flex items-center gap-2.5 break-all font-display text-lg font-semibold text-white transition-colors hover:text-[#C084FC]"
-                >
-                  <MailIcon className="h-5 w-5 shrink-0 text-[#9B5CFF]" />
-                  <span>{PERSONAL_INFO.email}</span>
-                </a>
-
-                <div className="mt-4 flex flex-wrap gap-2.5">
+              <div className="space-y-4">
+                {/* Direct Email Card */}
+                <div className="glass-panel rounded-3xl p-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#94A3B8]">
+                    Direct Email
+                  </p>
                   <a
                     href={`mailto:${PERSONAL_INFO.email}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#9B5CFF]/20 px-4 py-2 text-xs font-semibold text-[#C084FC] transition-colors hover:bg-[#9B5CFF]/30 hover:text-white"
+                    className="mt-2 inline-flex items-center gap-2.5 break-all font-display text-lg font-semibold text-white transition-colors hover:text-[#60A5FA]"
                   >
-                    <span>Open Email App</span>
-                    <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                    <MailIcon className="h-5 w-5 shrink-0 text-[#EF4444]" />
+                    <span>{PERSONAL_INFO.email}</span>
                   </a>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-[#E4E4E7] transition-colors hover:border-[#9B5CFF]/40"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <CheckIcon className="h-3.5 w-3.5 text-[#C084FC]" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <CopyIcon className="h-3.5 w-3.5" />
-                        <span>Copy Email</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    <a
+                      href={`mailto:${PERSONAL_INFO.email}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB]/20 px-4 py-2 text-xs font-semibold text-[#60A5FA] transition-colors hover:bg-[#2563EB]/35 hover:text-white"
+                    >
+                      <span>Open Email App</span>
+                      <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#EF4444]/60"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <CheckIcon className="h-3.5 w-3.5 text-[#3B82F6]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <CopyIcon className="h-3.5 w-3.5" />
+                          <span>Copy Email</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Spreadsheet / Excel Integration Status Card */}
+                <div className="glass-panel rounded-3xl p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#3B82F6]/35 bg-[#2563EB]/15 text-[#60A5FA]">
+                      <TableIcon className="h-4 w-4" />
+                    </span>
+                    <div className="space-y-1">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white">
+                        Excel / Sheet Log:{' '}
+                        <span className={hasWebhook ? 'text-[#60A5FA]' : 'text-[#EF4444]'}>
+                          {hasWebhook ? 'Connected' : 'Webhook Pending'}
+                        </span>
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#94A3B8]">
+                        {hasWebhook
+                          ? 'Submissions are sent directly to your configured Excel / Google Sheets webhook.'
+                          : 'Configure EXCEL_WEBHOOK_URL (Google Apps Script / SheetDB) to auto-save visitor details to Excel, or export validated entries as .csv.'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -164,7 +257,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#E4E4E7]"
+                      className="block font-mono text-xs uppercase tracking-wider text-white"
                     >
                       Name
                     </label>
@@ -178,14 +271,14 @@ export default function Contact() {
                       placeholder="Your name"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      className={`mt-2 w-full rounded-xl border bg-[#08070D]/80 px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/60 transition-colors focus:outline-none ${
+                      className={`mt-2 w-full rounded-xl border bg-[#06070B]/85 px-4 py-3 text-sm text-white placeholder-[#94A3B8]/60 transition-colors focus:outline-none ${
                         errors.name
-                          ? 'border-rose-400/80 focus:border-rose-400'
-                          : 'border-white/10 focus:border-[#9B5CFF]'
+                          ? 'border-[#EF4444] focus:border-[#EF4444]'
+                          : 'border-white/15 focus:border-[#3B82F6]'
                       }`}
                     />
                     {errors.name && (
-                      <p id="contact-name-error" className="mt-1.5 text-xs text-rose-400">
+                      <p id="contact-name-error" className="mt-1.5 text-xs text-[#EF4444]">
                         {errors.name}
                       </p>
                     )}
@@ -195,7 +288,7 @@ export default function Contact() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#E4E4E7]"
+                      className="block font-mono text-xs uppercase tracking-wider text-white"
                     >
                       Email
                     </label>
@@ -209,14 +302,14 @@ export default function Contact() {
                       placeholder="you@example.com"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                      className={`mt-2 w-full rounded-xl border bg-[#08070D]/80 px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/60 transition-colors focus:outline-none ${
+                      className={`mt-2 w-full rounded-xl border bg-[#06070B]/85 px-4 py-3 text-sm text-white placeholder-[#94A3B8]/60 transition-colors focus:outline-none ${
                         errors.email
-                          ? 'border-rose-400/80 focus:border-rose-400'
-                          : 'border-white/10 focus:border-[#9B5CFF]'
+                          ? 'border-[#EF4444] focus:border-[#EF4444]'
+                          : 'border-white/15 focus:border-[#3B82F6]'
                       }`}
                     />
                     {errors.email && (
-                      <p id="contact-email-error" className="mt-1.5 text-xs text-rose-400">
+                      <p id="contact-email-error" className="mt-1.5 text-xs text-[#EF4444]">
                         {errors.email}
                       </p>
                     )}
@@ -227,7 +320,7 @@ export default function Contact() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block font-mono text-xs uppercase tracking-wider text-[#E4E4E7]"
+                    className="block font-mono text-xs uppercase tracking-wider text-white"
                   >
                     Message
                   </label>
@@ -240,14 +333,14 @@ export default function Contact() {
                     placeholder="Share your idea, project details, or a quick hello..."
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    className={`mt-2 w-full resize-y rounded-xl border bg-[#08070D]/80 px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/60 transition-colors focus:outline-none ${
+                    className={`mt-2 w-full resize-y rounded-xl border bg-[#06070B]/85 px-4 py-3 text-sm text-white placeholder-[#94A3B8]/60 transition-colors focus:outline-none ${
                       errors.message
-                        ? 'border-rose-400/80 focus:border-rose-400'
-                        : 'border-white/10 focus:border-[#9B5CFF]'
+                        ? 'border-[#EF4444] focus:border-[#EF4444]'
+                        : 'border-white/15 focus:border-[#3B82F6]'
                     }`}
                   />
                   {errors.message && (
-                    <p id="contact-message-error" className="mt-1.5 text-xs text-rose-400">
+                    <p id="contact-message-error" className="mt-1.5 text-xs text-[#EF4444]">
                       {errors.message}
                     </p>
                   )}
@@ -257,45 +350,83 @@ export default function Contact() {
                 <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#9B5CFF] to-[#7C3AED] px-7 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_rgba(155,92,255,0.4)] transition-all duration-200 hover:scale-[1.01] hover:shadow-[0_0_36px_rgba(192,132,252,0.6)]"
+                    disabled={submitState.status === 'submitting'}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#EF4444] px-7 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_rgba(37,99,235,0.4)] transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_36px_rgba(239,68,68,0.55)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <span>Send Message</span>
+                    <span>
+                      {submitState.status === 'submitting' ? 'Saving to Sheet...' : 'Send Message'}
+                    </span>
                     <ArrowUpRightIcon className="h-4 w-4" />
                   </button>
 
-                  <p className="font-mono text-[11px] text-[#A1A1AA]">
-                    Client-side validation active • No fake delivery
+                  <p className="font-mono text-[11px] text-[#94A3B8]">
+                    Excel-ready logging • Client validation active
                   </p>
                 </div>
 
-                {/* Honest Backend Integration Notice After Validation */}
-                {validatedPayload && (
+                {/* Saved to Spreadsheet Confirmation (only after real 2xx response) */}
+                {submitState.status === 'saved' && (
                   <div
                     role="status"
-                    className="rounded-2xl border border-[#9B5CFF]/40 bg-[#9B5CFF]/10 p-4 text-sm text-[#E4E4E7]"
+                    className="rounded-2xl border border-[#3B82F6]/50 bg-[#2563EB]/15 p-4 text-sm text-white"
                   >
                     <div className="flex items-start gap-3">
-                      <InfoIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#C084FC]" />
-                      <div className="space-y-2.5">
-                        <p className="font-semibold text-white">
-                          Form validated — backend integration required to transmit directly
+                      <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#60A5FA]" />
+                      <div className="space-y-1">
+                        <p className="font-semibold">Message saved to spreadsheet!</p>
+                        <p className="text-xs text-[#94A3B8]">
+                          Your name, email, and message have been recorded.
                         </p>
-                        <p className="text-xs leading-relaxed text-[#A1A1AA]">
-                          This static portfolio does not have a live backend form endpoint connected yet, so your
-                          message was not sent automatically. You can dispatch this exact message via your email
-                          client now:
-                        </p>
-                        <a
-                          href={mailtoHref}
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#9B5CFF] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#8B46FF]"
-                        >
-                          <MailIcon className="h-3.5 w-3.5" />
-                          <span>Send via Email App to {PERSONAL_INFO.email}</span>
-                        </a>
                       </div>
                     </div>
                   </div>
                 )}
+
+                {/* Webhook Not Configured Yet or Network Error */}
+                {(submitState.status === 'needs_webhook' || submitState.status === 'error') &&
+                  validatedPayload && (
+                    <div
+                      role="status"
+                      className="rounded-2xl border border-[#EF4444]/45 bg-[#EF4444]/10 p-4 text-sm text-white"
+                    >
+                      <div className="flex items-start gap-3">
+                        <InfoIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]" />
+                        <div className="space-y-3">
+                          <div>
+                            <p className="font-semibold text-white">
+                              {submitState.status === 'error'
+                                ? 'Could not save to spreadsheet automatically'
+                                : 'Form validated — Excel / Spreadsheet webhook URL not connected yet'}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">
+                              {submitState.status === 'error'
+                                ? `${submitState.errorMessage} You can still export this entry for Excel or send it via your email app.`
+                                : 'Add your Google Apps Script / SheetDB URL to EXCEL_WEBHOOK_URL in src/data/portfolioData.js (see excel-integration/google-apps-script.js) to log submissions automatically. Meanwhile, you can download an Excel-ready CSV or send via email:'}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => downloadExcelCsv(validatedPayload)}
+                              className="inline-flex items-center gap-2 rounded-xl border border-[#3B82F6]/50 bg-[#2563EB]/20 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB]/35"
+                            >
+                              <DownloadIcon className="h-3.5 w-3.5 text-[#60A5FA]" />
+                              <span>Download Excel (.csv)</span>
+                            </button>
+
+                            <a
+                              href={mailtoHref}
+                              className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+                            >
+                              <MailIcon className="h-3.5 w-3.5" />
+                              <span>Send via Email App</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
               </form>
             </div>
           </div>

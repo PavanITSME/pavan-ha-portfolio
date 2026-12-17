@@ -24,13 +24,13 @@ export default function Projects() {
         >
           {/* Section Header */}
           <div className="mb-12 flex flex-col gap-3 sm:mb-16">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#C084FC]">
+            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#EF4444]">
               04 // Selected Builds
             </span>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
               PROJECT SHOWCASE
             </h2>
-            <p className="max-w-2xl text-sm text-[#A1A1AA] sm:text-base">
+            <p className="max-w-2xl text-sm text-[#94A3B8] sm:text-base">
               Concepts and academic explorations where curiosity meets software craft. Select any project to inspect
               its overview and current build status.
             </p>
@@ -49,7 +49,7 @@ export default function Projects() {
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9B5CFF]/10 blur-[100px] transition-opacity duration-500 group-hover:opacity-100"
+                    className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#2563EB]/15 blur-[100px] transition-opacity duration-500 group-hover:opacity-100"
                   />
 
                   <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
@@ -63,7 +63,7 @@ export default function Projects() {
                         type="button"
                         onClick={() => setSelectedProject(project)}
                         aria-label={`Open preview details for ${project.title}`}
-                        className="relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#08070D] text-left focus-visible:outline-none"
+                        className="relative block w-full overflow-hidden rounded-2xl border border-white/15 bg-[#06070B] text-left focus-visible:outline-none"
                       >
                         <img
                           src={imageSrc}
@@ -71,12 +71,12 @@ export default function Projects() {
                           loading="lazy"
                           className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#08070D]/80 via-transparent to-transparent opacity-80" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#06070B]/85 via-transparent to-transparent opacity-80" />
                         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                          <span className="rounded-lg border border-[#9B5CFF]/40 bg-[#08070D]/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#C084FC] backdrop-blur-md">
+                          <span className="rounded-lg border border-[#3B82F6]/45 bg-[#06070B]/85 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#60A5FA] backdrop-blur-md">
                             Project {project.number}
                           </span>
-                          <span className="rounded-lg border border-white/10 bg-[#08070D]/80 px-2.5 py-1 font-mono text-[11px] text-white/90 backdrop-blur-md">
+                          <span className="rounded-lg border border-white/15 bg-[#06070B]/85 px-2.5 py-1 font-mono text-[11px] text-white backdrop-blur-md">
                             Inspect Preview →
                           </span>
                         </div>
@@ -90,7 +90,7 @@ export default function Projects() {
                       }`}
                     >
                       <div className="space-y-2">
-                        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C084FC]">
+                        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#EF4444]">
                           {project.category}
                         </p>
                         <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
@@ -104,7 +104,7 @@ export default function Projects() {
 
                       {/* Technology Stack Placeholders */}
                       <div className="space-y-2">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#94A3B8]">
                           Technology Stack
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -112,10 +112,10 @@ export default function Projects() {
                             <span
                               key={tech.label}
                               title={tech.status}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#9B5CFF]/30 bg-[#9B5CFF]/10 px-3 py-1.5 font-mono text-xs text-[#E4E4E7]"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B82F6]/35 bg-[#2563EB]/10 px-3 py-1.5 font-mono text-xs text-white"
                             >
                               <span>{tech.label}</span>
-                              <span className="text-[#C084FC]">[TBD]</span>
+                              <span className="text-[#EF4444]">[TBD]</span>
                             </span>
                           ))}
                         </div>
@@ -126,7 +126,7 @@ export default function Projects() {
                         <button
                           type="button"
                           onClick={() => setSelectedProject(project)}
-                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#9B5CFF] to-[#7C3AED] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(155,92,255,0.35)] transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(192,132,252,0.5)]"
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#EF4444] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(37,99,235,0.4)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_0_32px_rgba(239,68,68,0.5)]"
                         >
                           <span>View Project</span>
                           <ArrowUpRightIcon className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function Projects() {
                             href={project.repoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#9B5CFF]/50"
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#3B82F6]/60"
                           >
                             <GitHubIcon className="h-4 w-4" />
                             <span>GitHub</span>
@@ -145,7 +145,7 @@ export default function Projects() {
                         ) : (
                           <span
                             title="Repository not publicly linked yet"
-                            className="inline-flex cursor-default items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#A1A1AA]"
+                            className="inline-flex cursor-default items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#94A3B8]"
                           >
                             <GitHubIcon className="h-4 w-4 opacity-60" />
                             <span>GitHub — Pending Publication</span>

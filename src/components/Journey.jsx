@@ -13,7 +13,7 @@ export default function Journey() {
         >
           {/* Section Header */}
           <div className="mb-12 flex flex-col gap-3 sm:mb-16">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#C084FC]">
+            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#EF4444]">
               05 // Mindset &amp; Growth
             </span>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
@@ -31,10 +31,10 @@ export default function Journey() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#C084FC]">
+                  <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#60A5FA]">
                     {step.label}
                   </span>
-                  <span className="font-display text-2xl font-bold text-white/15">
+                  <span className="font-display text-2xl font-bold text-[#EF4444]/35">
                     {step.index}
                   </span>
                 </div>
@@ -42,7 +42,7 @@ export default function Journey() {
                 <h3 className="mt-4 font-display text-xl font-bold text-white">
                   {step.title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
                   {step.description}
                 </p>
               </article>

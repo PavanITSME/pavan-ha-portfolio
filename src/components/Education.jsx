@@ -1,10 +1,9 @@
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { EDUCATION_LIST } from '../data/portfolioData';
 import { useReveal } from '../hooks/useReveal';
 import { GraduationCapIcon } from './Icons';
 
 export default function Education() {
   const { ref, isVisible } = useReveal();
-  const { degree, institution, year } = PERSONAL_INFO.education;
 
   return (
     <section id="education" className="relative py-20 sm:py-28">
@@ -15,7 +14,7 @@ export default function Education() {
         >
           {/* Section Header */}
           <div className="mb-12 flex flex-col gap-3 sm:mb-14">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#C084FC]">
+            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#EF4444]">
               02 // Academic Path
             </span>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
@@ -23,57 +22,86 @@ export default function Education() {
             </h2>
           </div>
 
-          {/* Timeline Wrapper */}
-          <div className="relative pl-6 sm:pl-10">
+          {/* Multi-Stage Education Timeline */}
+          <div className="relative space-y-6 pl-6 sm:pl-10">
             {/* Vertical Glowing Timeline Rail */}
             <div
               aria-hidden="true"
-              className="absolute bottom-2 left-2 top-2 w-px bg-gradient-to-b from-[#9B5CFF] via-[#C084FC]/50 to-transparent sm:left-3.5"
+              className="absolute bottom-2 left-2 top-2 w-px bg-gradient-to-b from-[#EF4444] via-[#3B82F6] to-transparent sm:left-3.5"
             />
 
-            {/* Active Node */}
-            <div
-              aria-hidden="true"
-              className="absolute left-0 top-7 flex h-4 w-4 items-center justify-center rounded-full border border-[#C084FC] bg-[#08070D] shadow-[0_0_16px_rgba(155,92,255,0.8)] sm:left-1.5"
-            >
-              <span className="h-2 w-2 rounded-full bg-[#9B5CFF]" />
-            </div>
+            {EDUCATION_LIST.map((edu, index) => (
+              <div key={edu.id} className="relative">
+                {/* Timeline Node */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute -left-6 top-8 flex h-4 w-4 items-center justify-center rounded-full border bg-[#06070B] sm:-left-8.5 ${
+                    edu.active
+                      ? 'border-[#EF4444] shadow-[0_0_16px_rgba(239,68,68,0.85)]'
+                      : 'border-[#3B82F6] shadow-[0_0_14px_rgba(59,130,246,0.65)]'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      edu.active ? 'bg-[#EF4444] animate-pulse' : 'bg-[#3B82F6]'
+                    }`}
+                  />
+                </div>
 
-            {/* Education Card */}
-            <article className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl p-7 sm:p-10">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-0 h-48 w-48 translate-x-12 -translate-y-12 rounded-full bg-[#9B5CFF]/15 blur-3xl"
-              />
+                {/* Education Card */}
+                <article
+                  style={{ transitionDelay: `${index * 90}ms` }}
+                  className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl p-6 sm:p-8"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute right-0 top-0 h-44 w-44 translate-x-10 -translate-y-10 rounded-full blur-3xl ${
+                      edu.active ? 'bg-[#EF4444]/15' : 'bg-[#2563EB]/15'
+                    }`}
+                  />
 
-              <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#9B5CFF]/35 bg-[#9B5CFF]/15 px-3.5 py-1 text-xs font-medium text-[#C084FC]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C084FC]" />
-                    {year}
+                  <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    <div className="space-y-2.5">
+                      <div
+                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-medium ${
+                          edu.active
+                            ? 'border-[#EF4444]/40 bg-[#EF4444]/15 text-white'
+                            : 'border-[#3B82F6]/35 bg-[#2563EB]/15 text-[#60A5FA]'
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            edu.active ? 'bg-[#EF4444]' : 'bg-[#3B82F6]'
+                          }`}
+                        />
+                        {edu.period}
+                      </div>
+
+                      <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                        {edu.degree}
+                      </h3>
+
+                      <p className="flex items-center gap-2.5 text-sm font-medium text-[#94A3B8] sm:text-base">
+                        <GraduationCapIcon
+                          className={`h-5 w-5 ${edu.active ? 'text-[#EF4444]' : 'text-[#3B82F6]'}`}
+                        />
+                        <span>{edu.institution}</span>
+                      </p>
+                    </div>
+
+                    {/* Score / Status Badge */}
+                    <div className="shrink-0 rounded-2xl border border-white/15 bg-[#06070B]/70 px-5 py-3.5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#94A3B8]">
+                        {edu.scoreLabel}
+                      </p>
+                      <p className="mt-1 font-display text-base font-bold text-white">
+                        {edu.scoreValue}
+                      </p>
+                    </div>
                   </div>
-
-                  <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
-                    {degree}
-                  </h3>
-
-                  <p className="flex items-center gap-2.5 text-base font-medium text-[#A1A1AA] sm:text-lg">
-                    <GraduationCapIcon className="h-5 w-5 text-[#9B5CFF]" />
-                    <span>{institution}</span>
-                  </p>
-                </div>
-
-                {/* Minimal Status Badge */}
-                <div className="shrink-0 rounded-2xl border border-white/10 bg-[#08070D]/60 px-5 py-4">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
-                    Program Status
-                  </p>
-                  <p className="mt-1 font-display text-sm font-semibold text-white">
-                    Currently Pursuing
-                  </p>
-                </div>
+                </article>
               </div>
-            </article>
+            ))}
           </div>
         </div>
       </div>

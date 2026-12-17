@@ -12,11 +12,46 @@ export const PERSONAL_INFO = {
   tagline: 'Designed with curiosity. Built with code.',
 };
 
+// Optional: Paste your deployed Google Apps Script Web App URL or SheetDB/Excel endpoint
+// (or set VITE_EXCEL_WEBHOOK_URL in a .env file) to store Contact form submissions directly in Excel/Google Sheets.
+export const EXCEL_WEBHOOK_URL = import.meta.env.VITE_EXCEL_WEBHOOK_URL || '';
+
 export const HERO_TITLES = [
   'Aspiring Software Developer',
+  'Effective Communicator',
   'Creative Problem Solver',
   'Tech Enthusiast',
   'Lifelong Learner',
+];
+
+export const EDUCATION_LIST = [
+  {
+    id: 'mca',
+    degree: 'Master of Computer Applications (MCA)',
+    institution: 'Chanakya University',
+    period: '1st Year – Currently Pursuing',
+    scoreLabel: 'Status',
+    scoreValue: 'Currently Pursuing',
+    active: true,
+  },
+  {
+    id: 'bca',
+    degree: 'Bachelor of Computer Applications (BCA)',
+    institution: 'BGS Science Academy',
+    period: 'Undergraduate Degree',
+    scoreLabel: 'CGPA',
+    scoreValue: '8.2 CGPA',
+    active: false,
+  },
+  {
+    id: 'pu',
+    degree: 'Pre-University (PU)',
+    institution: 'Golden Gleams',
+    period: 'Pre-University Education',
+    scoreLabel: 'Percentage',
+    scoreValue: '88%',
+    active: false,
+  },
 ];
 
 export const SKILL_CATEGORIES = [
@@ -33,7 +68,7 @@ export const SKILL_CATEGORIES = [
       {
         name: 'CSS',
         tag: 'Styling & Layout',
-        summary: 'Responsive grids, modern flexbox layouts, custom theming, and subtle visual transitions.',
+        summary: 'Responsive grids, modern flexbox layouts, custom theming, and smooth UI animations.',
       },
       {
         name: 'JavaScript',
@@ -56,6 +91,18 @@ export const SKILL_CATEGORIES = [
         name: 'Python',
         tag: 'Scripting & Exploration',
         summary: 'Readable general-purpose programming, rapid prototyping, and exploring emerging tech domains.',
+      },
+    ],
+  },
+  {
+    id: 'communication',
+    label: 'Communication & Collaboration',
+    description: 'Clear, confident communication that bridges technical thinking with people and teams.',
+    skills: [
+      {
+        name: 'Good Communication Skills',
+        tag: 'Interpersonal & Team',
+        summary: 'Articulating ideas clearly, active listening, collaborative problem-solving, and presenting concepts effectively.',
       },
     ],
   },
@@ -99,7 +146,7 @@ export const PROJECTS = [
       { label: 'Model / Logic', status: 'Placeholder — To Be Confirmed' },
       { label: 'Application Layer', status: 'Placeholder — To Be Confirmed' },
     ],
-    imageAlt: 'Holographic 3D medical imaging brain scan visualization in purple and obsidian',
+    imageAlt: 'Holographic 3D medical imaging brain scan visualization',
     repoUrl: null,
     liveUrl: null,
     statusNote: 'Academic project showcase — repository and technical documentation will be linked when finalized.',
@@ -110,9 +157,9 @@ export const JOURNEY_STEPS = [
   {
     index: '01',
     label: 'Academic Foundation',
-    title: 'My MCA Journey',
+    title: 'From Golden Gleams & BGS to MCA',
     description:
-      'Currently in my 1st Year of the Master of Computer Applications (MCA) program at Chanakya University, building a strong theoretical and practical computing foundation.',
+      'Completed PU at Golden Gleams (88%) and BCA at BGS Science Academy (8.2 CGPA), and now pursuing 1st Year MCA at Chanakya University.',
   },
   {
     index: '02',
@@ -137,10 +184,10 @@ export const JOURNEY_STEPS = [
   },
   {
     index: '05',
-    label: 'Growth Philosophy',
-    title: 'Continuous Learning Mindset',
+    label: 'People & Growth',
+    title: 'Communication & Continuous Learning',
     description:
-      'Every project is a chance to ask better questions, refine clean code habits, and keep evolving into a capable software developer.',
+      'Combining good communication skills with a continuous learning mindset to collaborate effectively and keep evolving into a capable software developer.',
   },
 ];
 

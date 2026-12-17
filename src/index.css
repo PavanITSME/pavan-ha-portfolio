@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #08070d;
-  --color-charcoal: #12101c;
-  --color-purple-electric: #9b5cff;
-  --color-violet-neon: #c084fc;
-  --color-muted-grey: #a1a1aa;
+  --color-obsidian: #06070b;
+  --color-charcoal: #0d1220;
+  --color-blue-electric: #3b82f6;
+  --color-crimson: #ef4444;
+  --color-muted-grey: #94a3b8;
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -15,12 +15,12 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-primary: #08070d;
-    --bg-secondary: #12101c;
-    --accent-primary: #9b5cff;
-    --accent-secondary: #c084fc;
+    --bg-primary: #06070b;
+    --bg-secondary: #0d1220;
+    --accent-blue: #3b82f6;
+    --accent-red: #ef4444;
     --text-primary: #ffffff;
-    --text-secondary: #a1a1aa;
+    --text-secondary: #94a3b8;
   }
 
   html {
@@ -44,16 +44,16 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-secondary);
+    outline: 2px solid var(--accent-blue);
     outline-offset: 3px;
   }
 }
 
-/* Subtle futuristic background grid */
+/* Subtle futuristic background grid (blue + crimson accent lines) */
 .bg-grid-obsidian {
   background-image:
-    linear-gradient(to right, rgba(155, 92, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(155, 92, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(239, 68, 68, 0.06) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -61,40 +61,42 @@
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(18, 16, 28, 0.78) 0%,
-    rgba(12, 10, 20, 0.62) 100%
+    rgba(13, 18, 32, 0.82) 0%,
+    rgba(8, 10, 18, 0.72) 100%
   );
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(192, 132, 252, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .glass-panel-hover {
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 320ms ease,
     box-shadow 320ms ease;
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(155, 92, 255, 0.45);
+  transform: translateY(-4px);
+  border-color: rgba(239, 68, 68, 0.5);
   box-shadow:
-    0 18px 45px -18px rgba(155, 92, 255, 0.32),
-    inset 0 1px 0 0 rgba(192, 132, 252, 0.22);
+    0 20px 48px -18px rgba(59, 130, 246, 0.34),
+    0 12px 28px -16px rgba(239, 68, 68, 0.25),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Reveal on scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(24px) scale(0.985);
   transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 @keyframes floatSlow {
@@ -119,12 +121,12 @@
 @keyframes pulseSoft {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.4;
     transform: scale(1);
   }
   50% {
     opacity: 0.85;
-    transform: scale(1.04);
+    transform: scale(1.06);
   }
 }
 
@@ -145,11 +147,41 @@
 @keyframes roleFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scanBeam {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(350%);
   }
 }
 
@@ -158,7 +190,7 @@
 }
 
 .animate-spin-slow {
-  animation: spinSlow 24s linear infinite;
+  animation: spinSlow 26s linear infinite;
 }
 
 .animate-pulse-soft {
@@ -171,6 +203,19 @@
 
 .animate-role-in {
   animation: roleFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradientShift 6s ease infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scan-beam {
+  animation: scanBeam 5.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,11 +233,18 @@
   .animate-spin-slow,
   .animate-pulse-soft,
   .animate-scroll-dot,
-  .animate-role-in {
+  .animate-role-in,
+  .animate-gradient-x,
+  .animate-fade-up,
+  .animate-scan-beam {
     animation: none !important;
   }
 
   .glass-panel-hover {
     transition: none;
+  }
+
+  .glass-panel-hover:hover {
+    transform: none;
   }
 }
